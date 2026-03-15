@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lego Build — Monster Truck</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #12121f; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #ui {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lego-btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      transition: transform 0.1s;
+    }
+
+    .lego-btn:active {
+      transform: translateY(3px);
+    }
+
+    #add-btn {
+      background: #e3000b;
+      box-shadow: 0 4px 0 #a10008, 0 6px 12px rgba(0,0,0,0.4);
+    }
+    #add-btn:active { box-shadow: 0 1px 0 #a10008; }
+
+    #reset-btn {
+      background: #0057b8;
+      box-shadow: 0 4px 0 #003d82, 0 6px 12px rgba(0,0,0,0.4);
+      font-size: 14px;
+      padding: 14px 20px;
+    }
+    #reset-btn:active { box-shadow: 0 1px 0 #003d82; }
+
+    #counter {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #ffd700;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      min-width: 70px;
+      text-align: center;
+    }
+
+    #title {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      z-index: 10;
+      letter-spacing: 1px;
+    }
+
+    #complete-msg {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255,215,0,0.6);
+      z-index: 20;
+      text-align: center;
+      animation: popIn 0.5s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      60% { transform: translate(-50%, -50%) scale(1.2); }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="title">BUILD YOUR MONSTER TRUCK</div>
+  <canvas id="build-canvas"></canvas>
+  <div id="complete-msg">MONSTER TRUCK COMPLETE!</div>
+  <div id="ui">
+    <button class="lego-btn" id="add-btn">+ Add Brick</button>
+    <span id="counter">0 / 50</span>
+    <button class="lego-btn" id="reset-btn">Reset</button>
+  </div>
+
+  <script src="https://code.playcanvas.com/playcanvas-stable.min.js"></script>
+  <script src="js/build-scene.js"></script>
+  <script>
+    initBuildScene('build-canvas');
+
+    var counterEl = document.getElementById('counter');
+    var completeEl = document.getElementById('complete-msg');
+
+    document.getElementById('add-btn').addEventListener('click', function () {
+      var count = addBrick();
+      counterEl.textContent = count + ' / 50';
+      if (count >= 50) {
+        completeEl.style.display = 'block';
+        setTimeout(function () { completeEl.style.display = 'none'; }, 3000);
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', function () {
+      resetBuild();
+      counterEl.textContent = '0 / 50';
+      completeEl.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
