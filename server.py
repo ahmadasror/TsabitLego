@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""Simple HTTP server for TsabitLego on port 8080."""
-import http.server
-import socketserver
-import os
+"""TsabitLego server — FastAPI + uvicorn on port 8082."""
+from dotenv import load_dotenv
+load_dotenv()
 
-PORT = 8080
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import uvicorn
 
-Handler = http.server.SimpleHTTPRequestHandler
-Handler.extensions_map.update({
-    '.js': 'application/javascript',
-    '.css': 'text/css',
-    '.html': 'text/html',
-    '.json': 'application/json',
-})
-
-with socketserver.TCPServer(("", PORT), Handler) as httpd:
-    print(f"Serving TsabitLego at http://localhost:{PORT}")
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\nServer stopped.")
+if __name__ == "__main__":
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8082)

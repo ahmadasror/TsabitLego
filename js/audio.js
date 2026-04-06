@@ -1,4 +1,4 @@
-/* TsabitLego — Procedural Audio via Web Audio API */
+/* Lets Bobble — Procedural Audio via Web Audio API */
 
 const Audio = {
   ctx: null,
@@ -339,15 +339,23 @@ const Audio = {
   // ==========================================
   _unlocked: false,
   unlock() {
-    if (this._unlocked) return;
-    this._unlocked = true;
+    if (this._unlocked && this.ctx && this.ctx.state === 'running') return;
     const ctx = this.getContext();
-    // Create a silent buffer to unlock on iOS/mobile
-    const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    src.start(0);
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        console.log('[Audio] context resumed:', ctx.state);
+      });
+    }
+    if (!this._unlocked) {
+      this._unlocked = true;
+      // Create a silent buffer to unlock on iOS/mobile
+      const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+      console.log('[Audio] unlocked, state:', ctx.state);
+    }
   },
 };
 

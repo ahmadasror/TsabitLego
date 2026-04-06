@@ -48,6 +48,12 @@ const MathChallenge = {
   },
 
   generateArithmeticQuestion(difficulty) {
+    const grade = App.getGrade();
+    if (grade === 5) return this._generateGrade5Arithmetic(difficulty);
+    return this._generateGrade2Arithmetic(difficulty);
+  },
+
+  _generateGrade2Arithmetic(difficulty) {
     let a, b, op, answer, qText;
 
     if (difficulty === 'easy') {
@@ -107,11 +113,98 @@ const MathChallenge = {
     return { q: qText, a: answer, choices, type: 'arithmetic', opA: a, opB: b, op: op || '+' };
   },
 
+  _generateGrade5Arithmetic(difficulty) {
+    let a, b, op, answer, qText;
+
+    if (difficulty === 'easy') {
+      const r = Math.random();
+      if (r < 0.3) {
+        a = Math.floor(Math.random() * 200) + 50;
+        b = Math.floor(Math.random() * 150) + 20;
+        answer = a + b; op = '+';
+        qText = `What is ${a} + ${b}?`;
+      } else if (r < 0.6) {
+        a = Math.floor(Math.random() * 300) + 100;
+        b = Math.floor(Math.random() * 150) + 10;
+        if (b > a) [a, b] = [b, a];
+        answer = a - b; op = '-';
+        qText = `What is ${a} - ${b}?`;
+      } else {
+        a = Math.floor(Math.random() * 12) + 2;
+        b = Math.floor(Math.random() * 12) + 2;
+        answer = a * b; op = '×';
+        qText = `What is ${a} × ${b}?`;
+      }
+    } else if (difficulty === 'medium') {
+      const r = Math.random();
+      if (r < 0.25) {
+        a = Math.floor(Math.random() * 500) + 100;
+        b = Math.floor(Math.random() * 400) + 100;
+        answer = a + b; op = '+';
+        qText = `What is ${a} + ${b}?`;
+      } else if (r < 0.5) {
+        a = Math.floor(Math.random() * 12) + 2;
+        b = Math.floor(Math.random() * 12) + 2;
+        answer = a * b; op = '×';
+        qText = `What is ${a} × ${b}?`;
+      } else if (r < 0.75) {
+        // Division (clean)
+        b = Math.floor(Math.random() * 12) + 2;
+        answer = Math.floor(Math.random() * 12) + 2;
+        a = b * answer; op = '÷';
+        qText = `What is ${a} ÷ ${b}?`;
+      } else {
+        // Decimals
+        a = +(Math.random() * 10 + 1).toFixed(1);
+        b = +(Math.random() * 5 + 0.5).toFixed(1);
+        answer = +(a + b).toFixed(1); op = '+';
+        qText = `What is ${a} + ${b}?`;
+      }
+    } else {
+      const r = Math.random();
+      if (r < 0.3) {
+        a = Math.floor(Math.random() * 500) + 200;
+        b = Math.floor(Math.random() * 300) + 100;
+        answer = a + b; op = '+';
+        qText = `What is ${a} + ${b}?`;
+      } else if (r < 0.5) {
+        // Multi-step style
+        a = Math.floor(Math.random() * 12) + 2;
+        b = Math.floor(Math.random() * 12) + 2;
+        answer = a * b; op = '×';
+        qText = `What is ${a} × ${b}?`;
+      } else if (r < 0.7) {
+        b = Math.floor(Math.random() * 12) + 2;
+        answer = Math.floor(Math.random() * 12) + 2;
+        a = b * answer; op = '÷';
+        qText = `What is ${a} ÷ ${b}?`;
+      } else {
+        // Decimal subtraction
+        a = +(Math.random() * 20 + 5).toFixed(2);
+        b = +(Math.random() * 5 + 0.5).toFixed(2);
+        if (b > a) [a, b] = [b, a];
+        answer = +(a - b).toFixed(2); op = '-';
+        qText = `What is ${a} - ${b}?`;
+      }
+    }
+
+    const choices = this.generateChoices(answer);
+    return { q: qText, a: answer, choices, type: 'arithmetic', opA: a, opB: b, op: op || '+' };
+  },
+
   generateChoices(correct) {
     const choices = new Set([correct]);
+    const isDecimal = !Number.isInteger(correct);
+    const decimals = isDecimal ? (String(correct).split('.')[1] || '').length : 0;
     while (choices.size < 4) {
-      const offset = Math.floor(Math.random() * 5) + 1;
-      const wrong = correct + (Math.random() > 0.5 ? offset : -offset);
+      let offset;
+      if (isDecimal) {
+        offset = +((Math.random() * 2 + 0.1).toFixed(decimals));
+      } else {
+        offset = Math.floor(Math.random() * 5) + 1;
+      }
+      let wrong = correct + (Math.random() > 0.5 ? offset : -offset);
+      if (isDecimal) wrong = +wrong.toFixed(decimals);
       if (wrong >= 0 && wrong !== correct) choices.add(wrong);
     }
     return this.shuffle([...choices]);
@@ -136,7 +229,9 @@ const MathChallenge = {
 
     // 40% word problems, 60% arithmetic
     if (Math.random() < 0.4) {
-      const pool = DATA.mathWordProblems[difficulty] || DATA.mathWordProblems.easy;
+      const grade = App.getGrade();
+      const problemBank = grade === 5 ? DATA.grade5MathWordProblems : DATA.mathWordProblems;
+      const pool = problemBank[difficulty] || problemBank.easy;
       const available = pool.filter((_, i) => !this.usedWordProblems.includes(difficulty + '_' + i));
       if (available.length > 0) {
         const pick = Math.floor(Math.random() * available.length);
@@ -204,7 +299,10 @@ const MathChallenge = {
 
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit math challenge?')) location.hash='home'">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit math challenge?')) location.hash='home'">✕ Quit</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header" style="padding-bottom:8px">
           <div class="section-icon">🔢</div>
           <h2>Math Challenge</h2>
@@ -284,14 +382,14 @@ const MathChallenge = {
       Audio.correct();
 
       // Combo bonus: every 3 in a row = bonus bricks
-      let bricksEarned = 1;
+      let bricksEarned = 10;
       if (this.comboCount >= 3 && this.comboCount % 3 === 0) {
-        bricksEarned = this.comboCount;
+        bricksEarned = this.comboCount * 10;
         this.comboBricks += bricksEarned;
         Audio.combo();
         App.showToast(`🔥 COMBO x${this.comboCount}! +${bricksEarned} bricks!`);
       } else {
-        App.showToast('New brick earned! +1 🧱');
+        App.showToast('Bricks earned! +10');
       }
 
       App.addBricks(bricksEarned, 'truck');
@@ -335,7 +433,7 @@ const MathChallenge = {
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
     const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-    const totalBricks = this.sessionCorrect + this.comboBricks;
+    const totalBricks = this.sessionCorrect * 10 + this.comboBricks;
 
     if (this.sessionCorrect >= 8) App.showConfetti();
 
@@ -379,7 +477,7 @@ const MathChallenge = {
   animateResultBricks() {
     const container = document.getElementById('brickRain');
     if (!container) return;
-    const brickEmojis = ['🧱', '🟥', '🟦', '🟨', '🟩'];
+    const brickEmojis = ['🟥', '🟦', '🟨', '🟩', '🟧'];
     for (let i = 0; i < 12; i++) {
       const brick = document.createElement('div');
       brick.className = 'rain-brick';
@@ -389,5 +487,31 @@ const MathChallenge = {
       brick.style.animationDuration = (1.5 + Math.random() * 1) + 's';
       container.appendChild(brick);
     }
+  },
+
+  // --- PAUSE/RESUME ---
+  getPauseState() {
+    if (this.sessionTotal >= this.SESSION_LENGTH) return null; // already done
+    return {
+      sessionCorrect: this.sessionCorrect,
+      sessionTotal: this.sessionTotal,
+      comboCount: this.comboCount,
+      comboBricks: this.comboBricks,
+      startTime: this.startTime,
+      sessionWrongStreak: this.sessionWrongStreak,
+    };
+  },
+
+  restorePauseState(s) {
+    if (!s) return;
+    this.sessionCorrect = s.sessionCorrect || 0;
+    this.sessionTotal = s.sessionTotal || 0;
+    this.comboCount = s.comboCount || 0;
+    this.comboBricks = s.comboBricks || 0;
+    this.startTime = s.startTime || Date.now();
+    this.sessionWrongStreak = s.sessionWrongStreak || 0;
+    this.answered = false;
+    // Re-render from current position
+    this.nextQuestion();
   },
 };

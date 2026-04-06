@@ -18,6 +18,12 @@ const Quiz = {
   },
 
   generateMathQuestion() {
+    const grade = App.getGrade();
+    if (grade === 5) return this._generateG5MathQuestion();
+    return this._generateG2MathQuestion();
+  },
+
+  _generateG2MathQuestion() {
     const ops = ['+', '-', '×'];
     const op = ops[Math.floor(Math.random() * ops.length)];
     let a, b, answer, qText;
@@ -50,6 +56,45 @@ const Quiz = {
     return { type: 'math', q: qText, a: answer, choices: this.shuffle([...choices]) };
   },
 
+  _generateG5MathQuestion() {
+    const r = Math.random();
+    let a, b, answer, qText;
+
+    if (r < 0.3) {
+      a = Math.floor(Math.random() * 12) + 2;
+      b = Math.floor(Math.random() * 12) + 2;
+      answer = a * b;
+      qText = `What is ${a} × ${b}?`;
+    } else if (r < 0.5) {
+      b = Math.floor(Math.random() * 12) + 2;
+      answer = Math.floor(Math.random() * 12) + 2;
+      a = b * answer;
+      qText = `What is ${a} ÷ ${b}?`;
+    } else if (r < 0.7) {
+      a = Math.floor(Math.random() * 500) + 100;
+      b = Math.floor(Math.random() * 300) + 50;
+      answer = a + b;
+      qText = `What is ${a} + ${b}?`;
+    } else {
+      a = +(Math.random() * 10 + 2).toFixed(1);
+      b = +(Math.random() * 5 + 0.5).toFixed(1);
+      answer = +(a + b).toFixed(1);
+      qText = `What is ${a} + ${b}?`;
+    }
+
+    const choices = new Set([answer]);
+    const isDecimal = !Number.isInteger(answer);
+    const decimals = isDecimal ? (String(answer).split('.')[1] || '').length : 0;
+    while (choices.size < 4) {
+      let offset = isDecimal ? +((Math.random() * 2 + 0.1).toFixed(decimals)) : Math.floor(Math.random() * 5) + 1;
+      let wrong = answer + (Math.random() > 0.5 ? offset : -offset);
+      if (isDecimal) wrong = +wrong.toFixed(decimals);
+      if (wrong >= 0 && wrong !== answer) choices.add(wrong);
+    }
+
+    return { type: 'math', q: qText, a: answer, choices: this.shuffle([...choices]) };
+  },
+
   shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -59,7 +104,9 @@ const Quiz = {
   },
 
   startQuiz() {
-    const staticPool = this.shuffle([...DATA.quizQuestions]);
+    const grade = App.getGrade();
+    const questionSource = grade === 5 ? DATA.grade5QuizQuestions : DATA.quizQuestions;
+    const staticPool = this.shuffle([...questionSource]);
     const staticPick = staticPool.slice(0, 5);
     const dynamic = [];
     for (let i = 0; i < 5; i++) {
@@ -133,7 +180,10 @@ const Quiz = {
 
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit quiz?')){clearInterval(Quiz.timerInterval);location.hash='home'}">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit quiz?')){clearInterval(Quiz.timerInterval);location.hash='home'}">✕ Quit</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header" style="padding-bottom:8px">
           <div class="section-icon">⚡</div>
           <h2>Daily Quiz</h2>
@@ -274,7 +324,7 @@ const Quiz = {
     if (isCorrect) {
       this.correct++;
       Audio.correct();
-      App.addBricks(1, 'spaceship');
+      App.addBricks(10, 'spaceship');
       if (questionCard) questionCard.classList.add('brick-snap');
     } else {
       Audio.wrong();
@@ -335,7 +385,7 @@ const Quiz = {
                 <div class="r-stat-label">Correct</div>
               </div>
               <div class="r-stat">
-                <div class="r-stat-val">+${this.correct}</div>
+                <div class="r-stat-val">+${this.correct * 10}</div>
                 <div class="r-stat-label">Bricks</div>
               </div>
               <div class="r-stat">

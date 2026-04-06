@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#e3000b">
+  <meta name="theme-color" content="#f0f2f8">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Tsabit Lego</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Let's Bobble</title>
+  <link rel="stylesheet" href="css/style.css?v=1773733942">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 </head>
 <body>
 
   <div class="header">
     <div style="display:flex; align-items:center;">
-      <button class="back-btn" onclick="location.hash='home'" style="display:none">←</button>
-      <h1>🧱 Tsabit Lego</h1>
+      <button class="back-btn" onclick="location.hash='home'" style="display:none" id="headerBackBtn"></button>
+      <button class="user-avatar-btn" id="userAvatarBtn" onclick="location.hash='pick-user'" style="display:none"></button>
+      <h1><span class="lego-brick-icon"><svg class="lego-brick-svg" viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="10" width="44" height="20" rx="2" fill="#e3000b"/><rect x="2" y="28" width="44" height="2" rx="1" fill="#b30009"/><rect x="0" y="10" width="48" height="2" fill="#ff1a1a" opacity="0.3"/><circle cx="10" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="10" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/><circle cx="22" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="22" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/><circle cx="34" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="34" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/></svg></span>&nbsp;<span style="font-size:0.65em;opacity:0.7">LET'S</span> BOBBLE</h1>
     </div>
     <div style="display:flex; align-items:center; gap:4px;">
-      <div class="bricks" id="brickCounter">🧱 0</div>
-      <button class="sound-toggle" id="soundToggle" onclick="App.toggleSound()">🔊</button>
+      <div class="bricks" id="brickCounter"><span class="lego-brick-icon"><svg class="lego-brick-svg" viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="10" width="44" height="20" rx="2" fill="#e3000b"/><rect x="2" y="28" width="44" height="2" rx="1" fill="#b30009"/><rect x="0" y="10" width="48" height="2" fill="#ff1a1a" opacity="0.3"/><circle cx="10" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="10" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/><circle cx="22" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="22" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/><circle cx="34" cy="8" r="4" fill="#e3000b" stroke="#b30009" stroke-width="0.5"/><circle cx="34" cy="6.5" r="2" fill="#ff4444" opacity="0.4"/></svg></span>&nbsp;0</div>
+      <button class="theme-toggle-btn" id="themeToggle" onclick="App.toggleTheme()" title="Toggle theme"></button>
+      <button class="sound-toggle" id="soundToggle" onclick="App.toggleSound()"></button>
     </div>
   </div>
   <div class="stud-bar">
@@ -30,13 +33,44 @@
 
   <div id="app"></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/music.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/math.js"></script>
-  <script src="js/reading.js"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/games.js"></script>
+  <!-- Floating Chat Widget -->
+  <div id="chatBubbleBtn" class="chat-fab" onclick="TuxChat.toggle()">
+    🐧
+    <span class="chat-fab-dot" id="chatFabDot" style="display:none"></span>
+  </div>
+  <div id="chatOverlay" class="chat-overlay" onclick="TuxChat.close()"></div>
+  <div id="chatPanel" class="chat-panel">
+    <div class="chat-panel-header">
+      <span class="chat-panel-title"><span style="font-size:24px">🐧</span> Chat with Tux</span>
+      <button class="chat-panel-close" onclick="TuxChat.close()">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-bubble bot">
+        <div class="chat-bubble-avatar">🐧</div>
+        <div class="chat-bubble-content">Hi! I'm Tux 🐧 What do you want to chat about or learn today? 😊</div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." maxlength="200"
+        onkeydown="if(event.key==='Enter')TuxChat.send()">
+      <button class="chat-send-btn" onclick="TuxChat.send()" id="chatSendBtn">
+        <i data-lucide="send" style="width:20px;height:20px"></i>
+      </button>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=1773733942"></script>
+  <script src="js/audio.js?v=1773733942"></script>
+  <script src="js/music.js?v=1773733942"></script>
+  <script src="js/app.js?v=1773733942"></script>
+  <script src="js/math.js?v=1773733942"></script>
+  <script src="js/reading.js?v=1773733942"></script>
+  <script src="js/quiz.js?v=1773733942"></script>
+  <script src="js/games.js?v=1773733942"></script>
+  <script src="js/battle.js?v=1773733942"></script>
+  <script src="js/chat.js?v=1773733942"></script>
+  <script src="https://code.playcanvas.com/playcanvas-stable.min.js"></script>
+  <script src="js/build-scene.js?v=1773733942"></script>
+  <script src="js/avatar-scene.js?v=1773733942"></script>
 </body>
 </html>

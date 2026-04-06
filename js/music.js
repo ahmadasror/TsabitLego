@@ -1,4 +1,4 @@
-/* TsabitLego — Procedural Background Music Engine */
+/* Lets Bobble — Procedural Background Music Engine */
 
 const Music = {
   ctx: null,

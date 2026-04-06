@@ -1,0 +1,49 @@
+# Python
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+/tmp/tsabitlego-app.log
+
+# Secrets / config with credentials
+.env
+.env.*
+!.env.example
+config/*.secret.json
+config/secrets.json
+*.pem
+*.key
+id_rsa*
+*.crt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (just in case)
+node_modules/
+
+# Build artifacts
+dist/
+build/

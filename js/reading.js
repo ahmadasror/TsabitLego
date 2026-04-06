@@ -19,6 +19,14 @@ const Reading = {
     'hotwheels-championship': 3,
   },
 
+  grade5FunFacts: {
+    'science-fair': 'Did you know? The largest wind turbine in the world has blades longer than a football field — each blade is over 107 meters!',
+    'cultural-exchange': 'Did you know? Indonesia has over 17,000 islands and more than 700 languages spoken across the archipelago!',
+    'lego-bridge': 'Did you know? The longest Lego bridge ever built was over 13 meters and could support a real person walking across it!',
+    'eco-city': 'Did you know? Copenhagen, Denmark aims to be the world\'s first carbon-neutral capital city by 2025!',
+    'math-detective': 'Did you know? The ancient Egyptians used a form of algebra over 3,600 years ago to solve everyday problems!',
+  },
+
   // Fun facts unlocked after completing story quiz
   funFacts: {
     'monster-race': 'Did you know? The biggest monster truck in the world is called Bigfoot and weighs over 15,000 pounds — that\'s heavier than 3 real trucks!',
@@ -74,15 +82,33 @@ const Reading = {
     }
   },
 
+  grade5StoryDifficulty: {
+    'science-fair': 2,
+    'cultural-exchange': 2,
+    'lego-bridge': 3,
+    'eco-city': 3,
+    'math-detective': 3,
+  },
+
   getDifficultyStars(storyId) {
-    const level = this.storyDifficulty[storyId] || 1;
+    const diffMap = App.getGrade() === 5 ? this.grade5StoryDifficulty : this.storyDifficulty;
+    const level = diffMap[storyId] || (this.storyDifficulty[storyId]) || 1;
     return '⭐'.repeat(level) + '<span style="opacity:0.3">' + '⭐'.repeat(3 - level) + '</span>';
   },
 
+  _getStories() {
+    return App.getGrade() === 5 ? (DATA.grade5Stories || DATA.stories) : DATA.stories;
+  },
+
+  _getVocabulary() {
+    return App.getGrade() === 5 ? (DATA.grade5Vocabulary || DATA.vocabulary) : DATA.vocabulary;
+  },
+
   renderStoryList(container) {
+    const stories = this._getStories();
     container.innerHTML = `
       <div class="story-list">
-        ${DATA.stories.map((s, i) => {
+        ${stories.map((s, i) => {
           const completed = App.state.readingCompleted.includes(s.id);
           return `
             <div class="story-card" onclick="Reading.openStory(${i})" style="animation: slideUp ${0.4 + i * 0.12}s ease-out">
@@ -100,9 +126,10 @@ const Reading = {
   },
 
   renderVocabulary(container) {
+    const vocabulary = this._getVocabulary();
     container.innerHTML = `
       <div class="vocab-section">
-        ${DATA.vocabulary.map((v, i) => `
+        ${vocabulary.map((v, i) => `
           <div class="vocab-card" style="animation: slideUp ${0.3 + i * 0.06}s ease-out">
             <div class="vocab-word">${v.word}</div>
             <div class="vocab-meaning">${v.meaning}</div>
@@ -115,7 +142,7 @@ const Reading = {
   },
 
   openStory(idx) {
-    this.currentStory = DATA.stories[idx];
+    this.currentStory = this._getStories()[idx];
     this.currentPage = 0;
     this.quizIdx = 0;
     this.quizCorrect = 0;
@@ -305,24 +332,42 @@ const Reading = {
   },
 
   // --- QUIZ ---
+  _shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+
   startQuiz() {
     this.stopTTS();
     this.quizIdx = 0;
     this.quizCorrect = 0;
+    // Shuffle question order & choices for each question
+    this._shuffledQuestions = this._shuffleArray(this.currentStory.questions).slice(0, 4).map(q => ({
+      ...q,
+      choices: this._shuffleArray(q.choices),
+    }));
     this.renderQuizQuestion();
   },
 
   renderQuizQuestion() {
     const s = this.currentStory;
-    const q = s.questions[this.quizIdx];
+    const q = this._shuffledQuestions[this.quizIdx];
     const app = document.getElementById('app');
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit quiz?')) Reading.render()">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit quiz?')) Reading.render()">✕ Quit</button>
+          <button class="section-pause-btn" onclick="Reading.showStoryReview()">📖 Story</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header">
           <div class="section-icon">${s.emoji}</div>
           <h2>${s.title}</h2>
-          <p>Question ${this.quizIdx + 1} of ${s.questions.length}</p>
+          <p>Question ${this.quizIdx + 1} of ${this._shuffledQuestions.length}</p>
         </div>
 
         <div class="question-card">
@@ -334,12 +379,37 @@ const Reading = {
             <button class="answer-btn" onclick="Reading.answerQuiz(${i})">${c}</button>
           `).join('')}
         </div>
+
       </div>
     `;
   },
 
+  showStoryReview() {
+    const s = this.currentStory;
+    const app = document.getElementById('app');
+    app.innerHTML = `
+      <div class="page">
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="Reading.renderQuizQuestion()">← Back to Question</button>
+        </div>
+        <div class="section-header">
+          <div class="section-icon">${s.emoji}</div>
+          <h2>${s.title}</h2>
+          <p style="color:var(--text-secondary);font-size:12px;">Review the story, then go back to answer</p>
+        </div>
+        <div class="story-text glass-card" style="margin:0 16px 16px;padding:20px;font-size:15px;line-height:1.8;max-height:60vh;overflow-y:auto;">
+          ${s.text.replace(/\\n/g, '<br><br>')}
+        </div>
+        <button class="primary-btn" style="margin:0 auto 20px;display:block;" onclick="Reading.renderQuizQuestion()">
+          ← Back to Question
+        </button>
+      </div>
+    `;
+    App.initIcons();
+  },
+
   answerQuiz(idx) {
-    const q = this.currentStory.questions[this.quizIdx];
+    const q = this._shuffledQuestions[this.quizIdx];
     const chosen = q.choices[idx];
     const correct = chosen === q.a;
     const btns = document.querySelectorAll('.answer-btn');
@@ -353,14 +423,14 @@ const Reading = {
     if (correct) {
       this.quizCorrect++;
       Audio.correct();
-      App.addBricks(1, 'racecar');
+      App.addBricks(10, 'racecar');
     } else {
       Audio.wrong();
     }
 
     this.quizIdx++;
     setTimeout(() => {
-      if (this.quizIdx < this.currentStory.questions.length) {
+      if (this.quizIdx < this._shuffledQuestions.length) {
         this.renderQuizQuestion();
       } else {
         this.showResult();
@@ -380,7 +450,8 @@ const Reading = {
     if (this.quizCorrect === total) App.showConfetti();
 
     // Get fun fact for this story
-    const funFact = this.funFacts[s.id] || '';
+    const funFactMap = App.getGrade() === 5 ? this.grade5FunFacts : this.funFacts;
+    const funFact = funFactMap[s.id] || this.funFacts[s.id] || '';
 
     const app = document.getElementById('app');
     app.innerHTML = `
@@ -397,7 +468,7 @@ const Reading = {
                 <div class="r-stat-label">Correct</div>
               </div>
               <div class="r-stat">
-                <div class="r-stat-val">+${this.quizCorrect}</div>
+                <div class="r-stat-val">+${this.quizCorrect * 10}</div>
                 <div class="r-stat-label">Bricks</div>
               </div>
             </div>

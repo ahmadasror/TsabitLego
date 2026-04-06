@@ -137,7 +137,10 @@ const MathRace = {
 
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit race?')){clearInterval(MathRace.timer);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit race?')){clearInterval(MathRace.timer);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header">
           <div class="section-icon">🏎️</div>
           <h2>Math Race</h2>
@@ -214,7 +217,7 @@ const MathRace = {
       this.score++;
       this.truckPos += 10;
       Audio.correct();
-      App.addBricks(1, 'castle');
+      App.addBricks(10, 'castle');
 
       // Boost animation on truck
       const truck = document.getElementById('raceTruck');
@@ -259,7 +262,7 @@ const MathRace = {
                 <div class="r-stat-label">Score</div>
               </div>
               <div class="r-stat">
-                <div class="r-stat-val">+${this.score}</div>
+                <div class="r-stat-val">+${this.score * 10}</div>
                 <div class="r-stat-label">Bricks</div>
               </div>
             </div>
@@ -340,7 +343,10 @@ const WordScramble = {
 
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit game?')){clearInterval(WordScramble.hintTimer);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit game?')){clearInterval(WordScramble.hintTimer);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header">
           <div class="section-icon">🔤</div>
           <h2>Word Scramble</h2>
@@ -409,7 +415,7 @@ const WordScramble = {
     if (correct) {
       this.score++;
       Audio.correct();
-      App.addBricks(2, 'castle');
+      App.addBricks(20, 'castle');
     } else {
       Audio.wrong();
     }
@@ -445,7 +451,7 @@ const WordScramble = {
                 <div class="r-stat-label">Correct</div>
               </div>
               <div class="r-stat">
-                <div class="r-stat-val">+${this.score * 2}</div>
+                <div class="r-stat-val">+${this.score * 20}</div>
                 <div class="r-stat-label">Bricks</div>
               </div>
             </div>
@@ -472,8 +478,8 @@ const MemoryMatch = {
     const pairs = Games.shuffle([...DATA.memoryPairs]).slice(0, 8);
     const cards = [];
     pairs.forEach((p, i) => {
-      cards.push({ id: i * 2, pairId: i, text: p.word, type: 'word' });
-      cards.push({ id: i * 2 + 1, pairId: i, text: p.match, type: 'match' });
+      cards.push({ id: i * 2, pairId: i, text: p.icon, type: 'icon' });
+      cards.push({ id: i * 2 + 1, pairId: i, text: p.icon, type: 'icon' });
     });
     this.cards = Games.shuffle(cards);
     this.flipped = [];
@@ -489,7 +495,10 @@ const MemoryMatch = {
     const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
     app.innerHTML = `
       <div class="page">
-        <button class="section-quit-btn" onclick="if(confirm('Quit game?')){clearInterval(MemoryMatch._timerUpdate);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+        <div class="activity-header-row">
+          <button class="section-quit-btn" onclick="if(confirm('Quit game?')){clearInterval(MemoryMatch._timerUpdate);Games.renderMenu();App.renderBottomNav('games')}">✕ Quit</button>
+          <button class="section-pause-btn" onclick="App.pauseActivity()">⏸ Pause</button>
+        </div>
         <div class="section-header">
           <div class="section-icon">🃏</div>
           <h2>Memory Match</h2>
@@ -518,8 +527,8 @@ const MemoryMatch = {
               <div class="memory-card ${isFlipped ? 'flipped' : ''} ${isMatched ? 'matched' : ''}"
                    onclick="MemoryMatch.flipCard(${i})">
                 <div class="memory-card-inner">
-                  <div class="memory-card-front">🧱</div>
-                  <div class="memory-card-back ${card.type}">${card.text}</div>
+                  <div class="memory-card-front">${App._brickSvg}</div>
+                  <div class="memory-card-back icon-card">${card.text}</div>
                 </div>
               </div>
             `;
@@ -599,7 +608,7 @@ const MemoryMatch = {
     const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
     const pairs = this.cards.length / 2;
     const score = Math.max(1, pairs * 3 - this.moves);
-    const bricksEarned = Math.max(1, Math.floor(score / 2));
+    const bricksEarned = Math.max(10, Math.floor(score / 2) * 10);
     App.addBricks(bricksEarned, 'castle');
     const isNew = Games.saveBestScore('memoryMatch', score);
     App.showConfetti();

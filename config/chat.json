@@ -1,0 +1,8 @@
+{
+  "daily_message_limit": 30,
+  "rate_limit_per_minute": 10,
+  "gibberish_threshold": 0.6,
+  "max_nonsense_streak": 2,
+  "max_repeat_questions": 3,
+  "cooldown_seconds": 5
+}
